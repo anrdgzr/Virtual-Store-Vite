@@ -1,7 +1,8 @@
 .Main-container {
-  background: linear-gradient(to bottom, #ADEBB3 0%, #FFFFFF 85%);
+  /* background: linear-gradient(to bottom, #ADEBB3 0%, #FFFFFF 85%); */
   background-attachment: fixed;
 }
+
 .Footer {
   background: linear-gradient(to bottom, #FFFFFF, #E8F5E9);
 }

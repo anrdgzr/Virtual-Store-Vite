@@ -1,16 +1,14 @@
 import { useState } from "react";
-import { TextField, Button, Box, Typography, Paper, Divider, Stack } from "@mui/material";
+import { TextField, Button, Box, Typography, Divider, Stack } from "@mui/material";
 import { api } from "../../network/api";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { notify } from "../../utils/notify";
 import { GoogleLogin } from "@react-oauth/google";
-import TextFieldCustom from "../../components/TextFieldCustom";
-import.meta.env.VITE_API_URL;
 
 const Login = () => {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [loading, setLoading] = useState(false);    
+    const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
@@ -30,7 +28,7 @@ const Login = () => {
             }
         } catch (err) {
             console.error(err);
-            notify.error("Credenciales Inválidas")
+            notify.error("Credenciales Inválidas");
         } finally {
             setLoading(false);
         }
@@ -38,8 +36,8 @@ const Login = () => {
 
     const handleGoogleSuccess = async (credentialResponse) => {
         try {
-            const res = await api.post("/api/auth/google", { 
-                token: credentialResponse.credential 
+            const res = await api.post("/api/auth/google", {
+                token: credentialResponse.credential
             });
 
             localStorage.setItem("token", res.data.token);
@@ -54,100 +52,99 @@ const Login = () => {
     };
 
     return (
-        <Box display="flex" justifyContent="center" alignItems="center" minHeight="80vh" p={2}>
-            <Box 
-                sx={{ 
-                    p: { xs: 3, sm: 5 }, 
-                    width: "100%", 
-                    maxWidth: 420, 
-                    bgcolor: "#f4f5f7",
-                    border: "4px solid #000",
-                    borderRadius: "16px",
-                    boxShadow: "10px 10px 0px #000"
+        <Box display="flex" justifyContent="center" alignItems="center" minHeight="85vh" p={2} bgcolor="#F4F6F8">
+            <Box
+                sx={{
+                    p: { xs: 4, sm: 5 },
+                    width: "100%",
+                    maxWidth: 420,
+                    bgcolor: "#FFFFFF",
+                    border: "1px solid #E0E4E8",
+                    borderTop: "4px solid #FF5E00",
+                    borderRadius: "2px",
+                    boxShadow: "0px 8px 24px rgba(0,0,0,0.05)"
                 }}
             >
-                <Typography variant="h3" fontFamily="Caprasimo" textAlign="center" mb={1} sx={{ textTransform: "uppercase", color: "#20de07", fontWeight: "bold" }}>
-                    Entrar
+                <Typography variant="h5" fontWeight="900" textAlign="center" mb={1} color="#1A1D20" textTransform="uppercase">
+                    Acceso al Sistema
                 </Typography>
-                <Typography variant="body1" textAlign="center" color="text.secondary" fontWeight="bold" mb={2}>
+                <Typography variant="body2" textAlign="center" color="#5A6B7C" fontWeight="700" mb={4}>
                     Ingresa para guardar tu carrito y ver tus pedidos.
                 </Typography>
 
-                <Box sx={{ display: "flex", justifyContent: "center" }}>
+                <Box sx={{ display: "flex", justifyContent: "center", mb: 3 }}>
                     <GoogleLogin
                         onSuccess={handleGoogleSuccess}
                         onError={() => notify.error("El inicio de sesión de Google falló")}
                         theme="outline"
                         size="large"
-                        shape="pill"
+                        shape="rectangular"
                         text="continue_with"
                         width="100%"
                     />
                 </Box>
 
-                <Divider sx={{ my: 1.5, "&::before, &::after": { borderTop: "2px solid #000" } }}>
-                    <Typography fontWeight="900" color="text.secondary">O CON CORREO</Typography>
+                <Divider sx={{ my: 3, "&::before, &::after": { borderColor: "#E0E4E8" } }}>
+                    <Typography fontWeight="800" color="#8C92AC" fontSize="0.8rem">O CON CORREO</Typography>
                 </Divider>
 
                 <form onSubmit={handleSubmit}>
-                    <Stack spacing={3}>
-                        <TextFieldCustom
+                    <Stack spacing={2.5}>
+                        <TextField
                             label="Correo electrónico"
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
+                            fullWidth
                         />
-                        
-                        <TextFieldCustom
+
+                        <TextField
                             label="Contraseña"
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             required
+                            fullWidth
                         />
-                        
+
                         <Button
                             type="submit"
                             fullWidth
                             disabled={loading}
                             sx={{
-                                bgcolor: "#D6FF00",
-                                color: "#000",
-                                fontSize: "1.1rem",
-                                fontWeight: "900",
-                                border: "3px solid #000",
-                                borderRadius: "8px",
-                                boxShadow: "4px 4px 0px #000",
+                                py: 1.5,
+                                mt: 2,
+                                bgcolor: "#1A1D20",
+                                color: "#FFFFFF",
+                                fontSize: "1rem",
+                                fontWeight: "800",
+                                borderRadius: "2px",
                                 "&:hover": {
-                                    bgcolor: "#c2e600",
-                                    transform: "translate(-2px, -2px)",
-                                    boxShadow: "6px 6px 0px #000"
+                                    bgcolor: "#0F1115",
                                 }
                             }}
                         >
-                            {loading ? "CARGANDO..." : "INICIAR SESIÓN"}
+                            {loading ? "AUTENTICANDO..." : "INICIAR SESIÓN"}
                         </Button>
                     </Stack>
                 </form>
 
-                <Typography textAlign="center" mt={3} fontWeight="bold" color="text.secondary">
-                    ¿No tienes cuenta? 
-                    <Box 
-                        component="span" 
+                <Typography textAlign="center" mt={4} fontWeight="700" color="#5A6B7C" fontSize="0.9rem">
+                    ¿No tienes cuenta?{' '}
+                    <Box
+                        component="span"
                         onClick={() => navigate("/register")}
-                        sx={{ 
-                            color: "#FF3366", 
-                            cursor: "pointer", 
-                            "&:hover": {
-                                textDecoration: "underline"
-                            } 
+                        sx={{
+                            color: "#FF5E00",
+                            cursor: "pointer",
+                            fontWeight: "800",
+                            "&:hover": { textDecoration: "underline" }
                         }}
                     >
-                        {" Regístrate aquí"}
+                        Regístrate aquí
                     </Box>
                 </Typography>
-
             </Box>
         </Box>
     );

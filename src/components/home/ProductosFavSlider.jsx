@@ -2,9 +2,9 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import { Autoplay } from "swiper/modules";
 import { Typography, Container } from "@mui/material";
-import CardComponent from "./CardComponent";
+import CardComponent from "../CardComponent";
 import { useState } from "react";
-import MoreInfoDialog from "./MoreInfoDialog";
+import MoreInfoDialog from "../MoreInfoDialog";
 import { motion } from "framer-motion";
 
 
@@ -15,7 +15,7 @@ const ProductosFavSlider = ({
 }) => {
     const [open, setOpen] = useState(false);
     const [productoSeleccionado, setProductoSeleccionado] = useState(null);
-    
+
     const handleOpen = (producto) => {
         setProductoSeleccionado(producto);
         setOpen(true);
@@ -33,18 +33,6 @@ const ProductosFavSlider = ({
             transition={{ duration: 0.8 }}
         >
             <Container>
-                <Typography 
-                    variant="h4" 
-                    gutterBottom
-                    fontFamily={"Iceland"}
-                    sx={{
-                        textAlign: "center",
-                        color: "#000"
-                    }}
-                >
-                    Productos Destacados
-                </Typography>
-
                 <Swiper
                     modules={[Autoplay]}
                     loop={true}
@@ -67,21 +55,15 @@ const ProductosFavSlider = ({
                             spaceBetween: 40,
                         }
                     }}
-                    style={{ 
+                    style={{
                         paddingTop: "20px",
                         paddingBottom: "40px",
-                        paddingLeft: "15px", 
-                        paddingRight: "15px" 
+                        paddingLeft: "15px",
+                        paddingRight: "15px"
                     }}
-                    // style={{ 
-                    //     paddingTop: "20px",
-                    //     paddingBottom: "20px",
-                    //     paddingLeft: "10px", 
-                    //     paddingRight: "10px" 
-                    // }}
                 >
                     {productos.map((producto) => (
-                        <SwiperSlide 
+                        <SwiperSlide
                             key={producto.id}
                         >
                             <CardComponent
@@ -95,7 +77,7 @@ const ProductosFavSlider = ({
                 <MoreInfoDialog
                     onClose={handleClose}
                     productoSeleccionado={productoSeleccionado}
-                    open={open} 
+                    open={open}
                 />
             </Container>
         </motion.div>

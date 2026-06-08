@@ -2,9 +2,8 @@ import { useState } from "react";
 import { TextField, Button, Box, Typography, Stack, Divider } from "@mui/material";
 import { GoogleLogin } from '@react-oauth/google';
 import { api } from "../../network/api";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { notify } from "../../utils/notify";
-import TextFieldCustom from "../../components/TextFieldCustom";
 
 const Register = () => {
     const [nombre, setNombre] = useState("");
@@ -30,18 +29,18 @@ const Register = () => {
         setLoading(true);
 
         try {
-            const res = await api.post("/api/auth/register", { 
-                nombre, 
-                email, 
-                password 
+            const res = await api.post("/api/auth/register", {
+                nombre,
+                email,
+                password
             });
-            
+
             localStorage.setItem("token", res.data.token);
             localStorage.setItem("role", JSON.stringify(res.data.role));
 
-            notify.success("¡Cuenta creada con éxito! Bienvenido a Gault Vapes.");
+            notify.success("¡Cuenta creada con éxito!");
             window.location.href = "/cat";
-            
+
         } catch (err) {
             console.error(err);
             const errorMsg = err.response?.data?.message || "Error al crear la cuenta";
@@ -53,15 +52,15 @@ const Register = () => {
 
     const handleGoogleSuccess = async (credentialResponse) => {
         try {
-            const res = await api.post("/api/auth/google", { 
-                token: credentialResponse.credential 
+            const res = await api.post("/api/auth/google", {
+                token: credentialResponse.credential
             });
 
             localStorage.setItem("token", res.data.token);
             localStorage.setItem("role", JSON.stringify(res.data.role));
 
             notify.success("¡Cuenta vinculada con Google exitosamente!");
-            window.location.href = "/cat"; 
+            window.location.href = "/cat";
         } catch (error) {
             console.error(error);
             notify.error("Error al registrar con Google");
@@ -69,73 +68,75 @@ const Register = () => {
     };
 
     return (
-        <Box display="flex" justifyContent="center" alignItems="center" minHeight="80vh" p={2}>            
-            <Box 
-                sx={{ 
-                    p: { xs: 3, sm: 5 }, 
-                    width: "100%", 
-                    maxWidth: 450, 
-                    bgcolor: "#f4f5f7",
-                    border: "4px solid #000",
-                    borderRadius: "16px",
-                    boxShadow: "10px 10px 0px #000"
+        <Box display="flex" justifyContent="center" alignItems="center" minHeight="85vh" p={2} bgcolor="#F4F6F8">
+            <Box
+                sx={{
+                    p: { xs: 4, sm: 5 },
+                    width: "100%",
+                    maxWidth: 450,
+                    bgcolor: "#FFFFFF",
+                    border: "1px solid #E0E4E8",
+                    borderTop: "4px solid #FF5E00",
+                    borderRadius: "2px",
+                    boxShadow: "0px 8px 24px rgba(0,0,0,0.05)"
                 }}
             >
-                <Typography variant="h3" fontFamily="Caprasimo" textAlign="center" mb={1} sx={{ textTransform: "uppercase", color: "#20de07", fontWeight: "bold" }}>
-                    ÚNETE
+                <Typography variant="h5" fontWeight="900" textAlign="center" mb={1} color="#1A1D20" textTransform="uppercase">
+                    Registro de Usuario
                 </Typography>
-                <Typography variant="body1" textAlign="center" color="text.secondary" fontWeight="bold" mb={2}>
-                    ¡Crea tu cuenta para una mejor experiencia!
+                <Typography variant="body2" textAlign="center" color="#5A6B7C" fontWeight="700" mb={4}>
+                    Crea tu cuenta para gestionar herramientas y órdenes.
                 </Typography>
 
-                <Box sx={{ display: "flex", justifyContent: "center" }}>
+                <Box sx={{ display: "flex", justifyContent: "center", mb: 3 }}>
                     <GoogleLogin
                         onSuccess={handleGoogleSuccess}
                         onError={() => notify.error("El registro con Google falló")}
                         theme="outline"
                         size="large"
-                        shape="pill"
+                        shape="rectangular"
                         text="signup_with"
                         width="100%"
                     />
                 </Box>
 
-                <Divider sx={{ my: 1.5, "&::before, &::after": { borderTop: "2px solid #000" } }}>
-                    <Typography fontWeight="900" color="text.secondary">O CON CORREO</Typography>
+                <Divider sx={{ my: 3, "&::before, &::after": { borderColor: "#E0E4E8" } }}>
+                    <Typography fontWeight="800" color="#8C92AC" fontSize="0.8rem">O CON CORREO</Typography>
                 </Divider>
 
                 <form onSubmit={handleSubmit}>
-                    <Stack spacing={2}>
-
-                        <TextFieldCustom
+                    <Stack spacing={2.5}>
+                        <TextField
                             label="Nombre Completo"
                             type="text"
                             value={nombre}
                             onChange={(e) => setNombre(e.target.value)}
                             required
+                            fullWidth
                         />
-                        <TextFieldCustom
+                        <TextField
                             label="Correo electrónico"
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
+                            fullWidth
                         />
-
-                        <TextFieldCustom
+                        <TextField
                             label="Contraseña"
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             required
+                            fullWidth
                         />
-
-                        <TextFieldCustom
+                        <TextField
                             label="Confirmar Contraseña"
                             type="password"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
                             required
+                            fullWidth
                         />
 
                         <Button
@@ -144,42 +145,37 @@ const Register = () => {
                             disabled={loading}
                             sx={{
                                 py: 1.5,
-                                bgcolor: "#00E5FF",
-                                color: "#000",
-                                fontSize: "1.1rem",
-                                fontWeight: "900",
-                                border: "3px solid #000",
-                                borderRadius: "8px",
-                                boxShadow: "4px 4px 0px #000",
+                                mt: 2,
+                                bgcolor: "#FF5E00", // Safety Orange for primary action
+                                color: "#FFFFFF",
+                                fontSize: "1rem",
+                                fontWeight: "800",
+                                borderRadius: "2px",
                                 "&:hover": {
-                                    bgcolor: "#00cce6",
-                                    transform: "translate(-2px, -2px)",
-                                    boxShadow: "6px 6px 0px #000"
+                                    bgcolor: "#E65500",
                                 }
                             }}
                         >
-                            {loading ? "CREANDO CUENTA..." : "CREAR CUENTA"}
+                            {loading ? "PROCESANDO..." : "CREAR CUENTA"}
                         </Button>
                     </Stack>
                 </form>
 
-                <Typography textAlign="center" mt={3} fontWeight="bold" color="text.secondary">
+                <Typography textAlign="center" mt={4} fontWeight="700" color="#5A6B7C" fontSize="0.9rem">
                     ¿Ya tienes cuenta?{' '}
-                    <Box 
-                        component="span" 
+                    <Box
+                        component="span"
                         onClick={() => navigate("/login")}
-                        sx={{ 
-                            color: "#FF3366", 
-                            cursor: "pointer", 
-                            "&:hover": {
-                                textDecoration: "underline"
-                            } 
+                        sx={{
+                            color: "#FF5E00",
+                            cursor: "pointer",
+                            fontWeight: "800",
+                            "&:hover": { textDecoration: "underline" }
                         }}
                     >
-                    {" Inicia sesión aquí"}
-                </Box>
+                        Inicia sesión aquí
+                    </Box>
                 </Typography>
-
             </Box>
         </Box>
     );

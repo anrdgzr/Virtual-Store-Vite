@@ -1,107 +1,160 @@
-import { 
-    Card, 
-    CardContent, 
-    CardMedia, 
-    IconButton, 
-    Typography 
+import {
+    Card,
+    CardContent,
+    IconButton,
+    Typography,
+    Box,
+    Stack,
+    Chip
 } from "@mui/material";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 
+const backUrl = import.meta.env.VITE_API_URL;
+
 const CardComponent = ({
     producto,
     handleOpen,
-    isHome,
     token,
     favorites = [],
     handleToggleFavorite,
 }) => {
-    const isLargetitle = producto.nombre.length > 13;
-    return(
+    const isFavorite = favorites?.includes(producto._id ?? producto.id);
+
+    return (
         <Card
             sx={{
-                maxWidth: 280,//345,
-                width: "200px",
-                margin: "auto",
-                borderRadius: "12px",
-                boxShadow: "6px 6px 0px #000",
-                transition: "all 0.2s ease-in-out",
-                "&:hover": {
-                    transform: "translate(-4px, -4px)",
-                    boxShadow: "10px 10px 0px #000",
-                    cursor: "pointer",
-                },
+                width: "100%",
+                height: "100%",
                 display: "flex",
                 flexDirection: "column",
-                justifyContent: "space-between",
-                backgroundColor: "#fff",
-                border: "3px solid #000",
-                height: 300 + (
-                    isLargetitle 
-                        ? isHome
-                            ? 0 
-                            : 40
-                        : 0
-                ),
+                borderRadius: "2px",
+                border: "1px solid #E0E4E8",
+                boxShadow: "none",
+                bgcolor: "#FFFFFF",
                 position: "relative",
-                overflow: "visible",
+                transition: "all 0.2s ease-in-out",
+                "&:hover": {
+                    borderColor: "#FF5E00",
+                    boxShadow: "0px 8px 24px rgba(0,0,0,0.08)",
+                    transform: "translateY(-4px)",
+                    cursor: "pointer",
+                },
             }}
-            onClick={() => {
-                handleOpen(producto)
-            }}
+            onClick={() => handleOpen(producto)}
         >
             {token && (
                 <IconButton
-                    onClick={(e) => handleToggleFavorite(e, producto._id ? producto._id : producto.id )}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggleFavorite(e, producto._id ? producto._id : producto.id);
+                    }}
                     onMouseDown={(e) => e.stopPropagation()}
                     sx={{
                         position: "absolute",
-                        top: -10,
-                        right: -10,
-                        bgcolor: "#fff",
-                        border: "2px solid #000",
-                        boxShadow: "4px 4px 0px #000",
+                        top: 8,
+                        right: 8,
+                        bgcolor: "#FFFFFF",
+                        border: "1px solid #E0E4E8",
+                        borderRadius: "2px",
+                        padding: "6px",
                         zIndex: 10,
                         transition: "all 0.2s ease",
                         "&:hover": {
-                            bgcolor: "#f4f5f7",
-                            transform: "translate(-2px, -2px)",
-                            boxShadow: "6px 6px 0px #000",
+                            bgcolor: "#FFF0F0",
+                            borderColor: "#FF5E00",
                         }
                     }}
                 >
-                    {favorites?.includes( producto._id ?? producto.id) ? (
-                        <FavoriteIcon sx={{ color: "#FF3366", fontSize: "1.8rem" }} /> 
+                    {isFavorite ? (
+                        <FavoriteIcon sx={{ color: "#FF5E00", fontSize: "1.2rem" }} />
                     ) : (
-                        <FavoriteBorderIcon sx={{ color: "#000", fontSize: "1.8rem" }} /> 
+                        <FavoriteBorderIcon sx={{ color: "#8C92AC", fontSize: "1.2rem" }} />
                     )}
                 </IconButton>
             )}
-            {producto.imagenes && (
-                <CardMedia
-                    component="img"
-                    image={producto.imagenes[0]}
-                    alt={producto.nombre}
+
+            <Box
+                sx={{
+                    width: "100%",
+                    height: 220,
+                    bgcolor: "#F4F6F8",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    p: 3,
+                    borderBottom: "1px solid #E0E4E8"
+                }}
+            >
+                {producto.imagenes && producto.imagenes.length > 0 ? (
+                    <img
+                        src={`${backUrl}${producto.imagenes[0]}`}
+                        alt={producto.nombre}
+                        style={{
+                            maxWidth: "100%",
+                            maxHeight: "100%",
+                            objectFit: "contain",
+                            mixBlendMode: "multiply",
+                            transition: "transform 0.3s ease",
+                        }}
+                        onMouseOver={(e) => e.currentTarget.style.transform = "scale(1.05)"}
+                        onMouseOut={(e) => e.currentTarget.style.transform = "scale(1)"}
+                    />
+                ) : (
+                    <Typography variant="caption" color="text.secondary">Sin Imagen</Typography>
+                )}
+            </Box>
+
+            <CardContent sx={{ flexGrow: 1, display: "flex", flexDirection: "column", p: 2 }}>
+
+                {producto.marca?.marca && (
+                    <Typography variant="caption" fontWeight="800" color="#5A6B7C" textTransform="uppercase" letterSpacing="0.5px" mb={0.5}>
+                        {producto.marca.marca}
+                    </Typography>
+                )}
+
+                <Typography
+                    variant="subtitle1"
+                    fontWeight="800"
+                    color="#1A1D20"
                     sx={{
-                        transition: "transform 0.3s",
-                        "&:hover": {
-                            transform: "scale(1.2)"
-                        },
-                        objectFit: "contain",
-                        height: 200,
-                        width:"100%"
+                        lineHeight: 1.2,
+                        mb: 1,
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
                     }}
-                />
-            )}
-            <CardContent>
-                <Typography variant="h6" textAlign="center">
+                >
                     {producto.nombre}
                 </Typography>
-                <Typography variant="body2" color="text.secondary" textAlign="center">
-                    {producto.descripcion}
-                </Typography>
+
+                <Box sx={{ mt: "auto" }}>
+                    <Stack direction="row" alignItems="flex-end" justifyContent="space-between">
+                        <Typography variant="h6" fontWeight="900" color="#FF5E00">
+                            ${producto.precioBase}
+                        </Typography>
+
+                        {producto.variantes && producto.variantes.length > 0 && (
+                            <Chip
+                                label={`${producto.variantes.length} Variantes`}
+                                size="small"
+                                sx={{
+                                    bgcolor: "#F4F6F8",
+                                    color: "#5A6B7C",
+                                    fontWeight: "700",
+                                    borderRadius: "2px",
+                                    height: "20px",
+                                    fontSize: "0.7rem"
+                                }}
+                            />
+                        )}
+                    </Stack>
+                </Box>
+
             </CardContent>
         </Card>
     )
 };
+
 export default CardComponent;

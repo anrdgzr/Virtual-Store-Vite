@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { Box, Typography, Stack, Grid, Card, CardContent, Button, Chip, Divider, Avatar, IconButton } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import { 
+import {
     useCartStoreAddToCart,
     useCartStoreData,
-    useCartStoreSetGenValue 
+    useCartStoreSetGenValue
 } from "../../stores/useCartStore";
 import { api } from "../../network/api";
 import { notify } from "../../utils/notify";
@@ -22,7 +22,7 @@ const Profile = () => {
     const navigate = useNavigate();
     const [currentIndex, setCurrentIndex] = useState(0);
 
-    const setCartOpen = useCartStoreSetGenValue(); 
+    const setCartOpen = useCartStoreSetGenValue();
     const addToCart = useCartStoreAddToCart();
     const cart = useCartStoreData();
 
@@ -59,11 +59,11 @@ const Profile = () => {
     const handleRemoveFavorite = async (e, productId) => {
         e.preventDefault();
         e.stopPropagation();
-        
+
         try {
             const token = localStorage.getItem("token");
-            await api.post("/api/user/favorites", 
-                { productId }, 
+            await api.post("/api/user/favorites",
+                { productId },
                 { headers: { Authorization: `Bearer ${token}` } }
             );
 
@@ -107,7 +107,7 @@ const Profile = () => {
 
                 if (capacidadRestante > 0) {
                     const cantidadAñadir = Math.min(Number(saborDeseado.cantidad), capacidadRestante);
-                    
+
                     if (cantidadAñadir < Number(saborDeseado.cantidad)) {
                         huboAjustesDeStock = true;
                     }
@@ -117,7 +117,7 @@ const Profile = () => {
                         cantidad: cantidadAñadir
                     });
                 } else {
-                    huboAjustesDeStock = true; 
+                    huboAjustesDeStock = true;
                 }
             });
 
@@ -139,7 +139,7 @@ const Profile = () => {
         }
 
         itemsParaCarrito.forEach(item => {
-            addToCart(item, item.sabores); 
+            addToCart(item, item.sabores);
         });
 
         if (huboAjustesDeStock || productosValidos.length < order.productos.length) {
@@ -147,7 +147,7 @@ const Profile = () => {
         } else {
             notify.success("¡Pedido agregado al carrito!");
         }
-        
+
         setCartOpen("open", true);
     };
 
@@ -170,19 +170,19 @@ const Profile = () => {
     };
 
     return (
-        <Box maxWidth="xl" mx="auto" pt={2} pl={{ xs: 2, md:3 }} pb={2} pr={{ xs: 2, md: 0}}>
+        <Box maxWidth="xl" mx="auto" pt={2} pl={{ xs: 2, md: 3 }} pb={2} pr={{ xs: 2, md: 0 }}>
             <Grid container spacing={{ xs: 2, md: 4 }} >
-                <Grid item xs={12} md={4} sx={{ width: { xs: "100%", md: "auto" }}}>
-                    <Stack 
-                        spacing={{ xs: 2, md: 3 }} 
+                <Grid item xs={12} md={4} sx={{ width: { xs: "100%", md: "auto" } }}>
+                    <Stack
+                        spacing={{ xs: 2, md: 3 }}
                         alignItems={{ xs: "center", md: "stretch" }}
-                        sx={{ 
-                            position: { 
-                                md: "sticky" 
-                            }, 
-                            top: { 
-                                md: "100px" 
-                            } 
+                        sx={{
+                            position: {
+                                md: "sticky"
+                            },
+                            top: {
+                                md: "100px"
+                            }
                         }}
                     >
                         <Typography variant="h4" fontFamily="Caprasimo" fontWeight="900" mb={{ xs: 1, md: 1.5 }} textAlign={{ xs: "center", md: "left" }} sx={{ textTransform: "uppercase" }}>
@@ -190,20 +190,20 @@ const Profile = () => {
                         </Typography>
                         <Card sx={{ ...brutalistCard, bgcolor: "#00E5FF" }}>
                             <CardContent sx={{ textAlign: "center", p: 1.5 }}>
-                                <Avatar 
-                                    sx={{ 
-                                        width: 80, height: 80, mx: "auto", mb: 1, 
-                                        bgcolor: "#FF3366", border: "3px solid #000", color: "#fff", 
-                                        fontWeight: "900", fontSize: "2rem" 
+                                <Avatar
+                                    sx={{
+                                        width: 80, height: 80, mx: "auto", mb: 1,
+                                        bgcolor: "#FF3366", border: "3px solid #000", color: "#fff",
+                                        fontWeight: "900", fontSize: "2rem"
                                     }}
                                 >
                                     {profile?.nombre?.charAt(0).toUpperCase()}
                                 </Avatar>
                                 <Typography variant="h5" fontWeight="900" fontFamily="Caprasimo">{profile?.nombre}</Typography>
                                 <Typography variant="body1" fontWeight="bold" color="#333">{profile?.email}</Typography>
-                                <Chip 
-                                    label={profile?.role === "admin" ? "ADMIN" : "MIEMBRO"} 
-                                    sx={{ mt: 1, fontWeight: "900", border: "2px solid #000", bgcolor: "#D6FF00" }} 
+                                <Chip
+                                    label={profile?.role === "admin" ? "ADMIN" : "MIEMBRO"}
+                                    sx={{ mt: 1, fontWeight: "900", border: "2px solid #000", bgcolor: "#D6FF00" }}
                                 />
                             </CardContent>
                         </Card>
@@ -216,9 +216,9 @@ const Profile = () => {
                                 <Divider sx={{ borderBottomWidth: 3, borderColor: "#000", mb: 3 }} />
 
                                 {profile?.favorites?.length === 0 ? (
-                                    <Typography fontWeight="bold" color="text.secondary">Aún no tienes vapes guardados.</Typography>
+                                    <Typography fontWeight="bold" color="text.secondary">Aún no tienes articulos guardados.</Typography>
                                 ) : (
-                                    <Cards 
+                                    <Cards
                                         favorites={profile.favorites}
                                         section="profile"
                                         handleToggleFavorite={handleRemoveFavorite}
@@ -229,7 +229,7 @@ const Profile = () => {
                     </Stack>
                 </Grid>
 
-                <Grid item xs={12} md={8} sx={{ width: { xs: "100%", md: "auto"} }}>
+                <Grid item xs={12} md={8} sx={{ width: { xs: "100%", md: "auto" } }}>
                     <Typography variant="h4" fontWeight="900" fontFamily="Caprasimo" mb={{ xs: 1, md: 1.5 }} textAlign={{ xs: "center", md: "left" }} sx={{ textTransform: "uppercase" }}>
                         Tus Pedidos
                     </Typography>
@@ -288,28 +288,28 @@ const Profile = () => {
                                 }
 
                                 return (
-                                    <Card 
-                                        key={order._id} 
+                                    <Card
+                                        key={order._id}
                                         onClick={(e) => handleCardClick(index, e)}
-                                        sx={{ 
+                                        sx={{
                                             position: "absolute",
                                             left: "50%",
                                             top: "50%",
-                                            
+
                                             transform: `translate(calc(-50% + ${translateX}), -50%) scale(${scale})`,
                                             zIndex,
                                             opacity,
                                             filter,
                                             transition: "all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1)",
                                             pointerEvents: isVisible ? "auto" : "none",
-                                            
+
                                             bgcolor: isCenter ? "#00E5FF" : "#fff",
-                                            border: isCenter ? "4px solid #000" : "2px solid #666", 
+                                            border: isCenter ? "4px solid #000" : "2px solid #666",
                                             boxShadow: isCenter ? "8px 8px 0px #000" : "none",
                                             borderRadius: "16px",
                                             cursor: isCenter ? "default" : "pointer",
-                                            
-                                            display: "flex", 
+
+                                            display: "flex",
                                             flexDirection: "column",
                                             "&:hover": {
                                                 filter: isCenter ? "none" : "blur(1px)",
@@ -317,7 +317,7 @@ const Profile = () => {
                                         }}
                                     >
                                         <CardContent sx={{ flexGrow: 1, display: "flex", flexDirection: "column" }}>
-                                            <Box 
+                                            <Box
                                                 display="flex"
                                                 flexDirection={{ xs: "column", md: "row" }}
                                                 justifyContent="space-between"
@@ -326,42 +326,42 @@ const Profile = () => {
                                                 mb={2}
                                             >
                                                 <Box gap={5}>
-                                                    <Typography 
-                                                        fontWeight="900" 
-                                                        color={isCenter ? "#000" : "text.secondary"} 
+                                                    <Typography
+                                                        fontWeight="900"
+                                                        color={isCenter ? "#000" : "text.secondary"}
                                                         sx={{ textTransform: "uppercase", fontSize: "0.9rem" }}
                                                     >
                                                         Pedido #{order._id.substring(order._id.length - 6)}
                                                     </Typography>
 
-                                                    <Typography 
-                                                        variant="h6" 
-                                                        fontWeight="900" 
-                                                        color={isCenter ? "#000" : "inherit"} 
+                                                    <Typography
+                                                        variant="h6"
+                                                        fontWeight="900"
+                                                        color={isCenter ? "#000" : "inherit"}
                                                         sx={{ fontSize: "1.1rem" }}
                                                     >
-                                                        {new Date(order.createdAt).toLocaleDateString("es-MX", { 
-                                                            year: 'numeric', month: 'long', day: 'numeric' 
+                                                        {new Date(order.createdAt).toLocaleDateString("es-MX", {
+                                                            year: 'numeric', month: 'long', day: 'numeric'
                                                         })}
                                                     </Typography>
 
                                                     <Stack display={"flex"} spacing={4} direction={"row"} alignItems={"center"}>
-                                                        <Chip 
-                                                            label={order.estado || "PROCESANDO"} 
+                                                        <Chip
+                                                            label={order.estado || "PROCESANDO"}
                                                             size="small"
-                                                            sx={{ 
-                                                                fontWeight: "900", 
-                                                                border: "2px solid #000", 
-                                                                bgcolor: isCenter ? "#FF3366" : "#ddd", 
+                                                            sx={{
+                                                                fontWeight: "900",
+                                                                border: "2px solid #000",
+                                                                bgcolor: isCenter ? "#FF3366" : "#ddd",
                                                                 color: isCenter ? "#fff" : "#000",
                                                                 mt: 1
-                                                            }} 
+                                                            }}
                                                         />
-                                                        <Typography 
-                                                            fontWeight="900" 
-                                                            color={isCenter ? "#000" : "primary"} 
+                                                        <Typography
+                                                            fontWeight="900"
+                                                            color={isCenter ? "#000" : "primary"}
                                                             sx={{ fontSize: "1.1rem" }}
-                                                            textAlign={ "center"}
+                                                            textAlign={"center"}
                                                         >
                                                             ${order.total?.toFixed(2) || "0.00"} MXN
                                                         </Typography>
@@ -388,25 +388,25 @@ const Profile = () => {
                                                 display={"flex"}
                                                 justifyContent={"center"}
                                             >
-                                                <Button 
+                                                <Button
                                                     disabled={!isCenter}
                                                     onClick={(e) => {
-                                                        e.stopPropagation(); 
+                                                        e.stopPropagation();
                                                         if (isCenter) handleBuyAgain(order);
                                                     }}
                                                     startIcon={<RefreshIcon />}
                                                     sx={{
-                                                        width:"50%",
-                                                        py: 0.5, 
-                                                        mt: "auto", 
-                                                        bgcolor: isCenter ? "#000" : "#ddd", 
-                                                        color: isCenter ? "#fff" : "#666", 
-                                                        fontWeight: "900", 
+                                                        width: "50%",
+                                                        py: 0.5,
+                                                        mt: "auto",
+                                                        bgcolor: isCenter ? "#000" : "#ddd",
+                                                        color: isCenter ? "#fff" : "#666",
+                                                        fontWeight: "900",
                                                         fontSize: "0.7rem",
-                                                        border: isCenter ? "3px solid #000" : "2px solid #aaa", 
+                                                        border: isCenter ? "3px solid #000" : "2px solid #aaa",
                                                         borderRadius: "8px", transition: "all 0.2s",
-                                                        "&:hover": { 
-                                                            bgcolor: isCenter ? "#FF3366" : "#ddd", 
+                                                        "&:hover": {
+                                                            bgcolor: isCenter ? "#FF3366" : "#ddd",
                                                             transform: isCenter ? "translate(-2px, -2px)" : "none",
                                                             boxShadow: isCenter ? "6px 6px 0px #000" : "none"
                                                         }

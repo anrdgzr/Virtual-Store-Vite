@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Box, Typography, Stack, Card, CardMedia, CardContent, Chip, Button, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Switch, FormControlLabel } from "@mui/material";
+import { Box, Typography, Stack, Card, CardMedia, CardContent, Chip, Button, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Switch, FormControlLabel, FormControl, InputLabel, Select, MenuItem, Divider } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import StarIcon from "@mui/icons-material/Star";
@@ -9,7 +9,7 @@ import AddCircleIcon from '@mui/icons-material/AddCircle';
 import { api } from "../../network/api";
 import { notify } from "../../utils/notify";
 
-const AdminProductCard = ({ producto, refreshProducts }) => {
+const AdminProductCard = ({ producto, refreshProducts, storedBrands = [], storedCategories = [] }) => {
     const [openEdit, setOpenEdit] = useState(false);
     const [loading, setLoading] = useState(false);
 
@@ -18,16 +18,15 @@ const AdminProductCard = ({ producto, refreshProducts }) => {
     const [newImages, setNewImages] = useState([]);
 
     const handleDeleteProduct = async () => {
-        if (window.confirm(`¿Estás seguro de eliminar ${producto.nombre}? Esto no se puede deshacer.`)) {
+        if (window.confirm(`¿Estás seguro de eliminar ${producto.nombre}? Esto borrará también las imágenes del servidor.`)) {
             try {
                 const productId = producto._id || producto.id;
                 await api.delete(`/api/products/${productId}`);
-                notify.success("Producto eliminado")
-
+                notify.success("Herramienta eliminada");
                 refreshProducts();
             } catch (err) {
                 console.error(err);
-                notify.error("Error eliminando producto")
+                notify.error("Error eliminando herramienta");
             }
         }
     };
@@ -36,10 +35,10 @@ const AdminProductCard = ({ producto, refreshProducts }) => {
         setEditData({ ...editData, [e.target.name]: e.target.value });
     };
 
-    const handleFlavorChange = (idx, field, value) => {
-        const updatedSabores = [...editData.sabores];
-        updatedSabores[idx][field] = value;
-        setEditData({ ...editData, sabores: updatedSabores });
+    const handleVarianteChange = (idx, field, value) => {
+        const updatedVariantes = [...editData.variantes];
+        updatedVariantes[idx][field] = field === "cantidad" ? Number(value) : value;
+        setEditData({ ...editData, variantes: updatedVariantes });
     };
 
     const handleRemoveExistingImage = (indexToRemove) => {
@@ -61,27 +60,28 @@ const AdminProductCard = ({ producto, refreshProducts }) => {
             const formData = new FormData();
             formData.append("nombre", editData.nombre);
             formData.append("descripcion", editData.descripcion);
-            formData.append("precio", Number(editData.precio));
-            formData.append("marca", editData.marca);
+            formData.append("precioBase", Number(editData.precioBase));
+            formData.append("marca", editData.marca._id || editData.marca);
+            formData.append("categoria", editData.categoria._id || editData.categoria);
             formData.append("star", editData.star);
-            formData.append("sabores", JSON.stringify(editData.sabores));
+            formData.append("variantes", JSON.stringify(editData.variantes));
             formData.append("existingImages", JSON.stringify(existingImages));
 
             Array.from(newImages).forEach((file) => {
                 formData.append("newImages", file);
             });
+
             const productId = producto._id || producto.id;
             await api.put(`/api/products/${productId}`, formData, {
                 headers: { "Content-Type": "multipart/form-data" }
             });
 
-            notify.success("Producto actualizado")
-
+            notify.success("Herramienta actualizada");
             setOpenEdit(false);
             refreshProducts();
         } catch (err) {
             console.error(err);
-            notify.error("Error actualizando Producto")
+            notify.error("Error actualizando herramienta");
         } finally {
             setLoading(false);
         }
@@ -89,107 +89,128 @@ const AdminProductCard = ({ producto, refreshProducts }) => {
 
     return (
         <>
-            <Card 
-                sx={{ 
-                    minWidth: 320,
-                    maxWidth: 320, 
-                    flexShrink: 0,
-                    display: "flex", flexDirection: "column", 
-                    border: "3px solid #000", borderRadius: "12px", 
-                    boxShadow: "6px 6px 0px #000", position: "relative",
-                    transition: "transform 0.2s", "&:hover": { transform: "translate(-2px, -2px)", boxShadow: "8px 8px 0px #000" }
+            <Card
+                sx={{
+                    minWidth: 320, maxWidth: 320, flexShrink: 0,
+                    display: "flex", flexDirection: "column",
+                    border: "1px solid #E0E4E8", borderRadius: "2px",
+                    boxShadow: "none", position: "relative",
+                    transition: "all 0.2s",
+                    "&:hover": { borderColor: "#0F1115", boxShadow: "0px 4px 12px rgba(0,0,0,0.05)" }
                 }}
             >
                 {producto.star && (
-                    <Box sx={{ position: "absolute", top: 10, right: 10, bgcolor: "#D6FF00", borderRadius: "50%", p: 0.5, border: "2px solid #000" }}>
-                        <StarIcon sx={{ color: "#000" }} />
+                    <Box sx={{ position: "absolute", top: 10, right: 10, bgcolor: "#FF5E00", borderRadius: "2px", p: 0.5 }}>
+                        <StarIcon sx={{ color: "#fff", fontSize: "1.2rem" }} />
                     </Box>
                 )}
 
                 <CardMedia
                     component="img"
                     height="180"
-                    image={producto.imagenes[0]}
+                    image={`${import.meta.env.VITE_API_URL}${producto.imagenes[0]}`}
                     alt={producto.nombre}
-                    sx={{ objectFit: "contain", p: 1, borderBottom: "3px solid #000", bgcolor: "#fff" }}
+                    sx={{ objectFit: "contain", p: 2, borderBottom: "1px solid #E0E4E8", bgcolor: "#F4F6F8", mixBlendMode: "multiply" }}
                 />
-                
-                <CardContent sx={{ flexGrow: 1, bgcolor: "#fff" }}>
-                    <Typography variant="h6" fontWeight="900" mb={1} sx={{ whiteSpace: "normal" }}>
+
+                <CardContent sx={{ flexGrow: 1, bgcolor: "#fff", p: 2 }}>
+                    <Typography variant="h6" fontWeight="800" color="#1A1D20" mb={0.5} sx={{ lineHeight: 1.2 }}>
                         {producto.nombre}
                     </Typography>
-                    <Typography variant="h6" fontWeight="900" color="primary" mb={2}>
-                        ${producto.precio} MXN
+                    <Typography variant="subtitle1" fontWeight="700" color="#FF5E00" mb={2}>
+                        ${producto.precioBase} MXN
                     </Typography>
 
-                    <Stack direction="row" flexWrap="wrap" gap={0.5} mb={2}>
-                        {producto.sabores.map((sabor, idx) => (
-                            <Chip 
+                    <Stack direction="row" flexWrap="wrap" gap={1} mb={1}>
+                        {producto.variantes.map((v, idx) => (
+                            <Chip
                                 key={idx}
-                                label={`${sabor.nombre} (${sabor.cantidad})`}
+                                label={`${v.atributo} (${v.cantidad})`}
                                 size="small"
-                                sx={{ 
-                                    fontWeight: "bold", border: "2px solid #000",
-                                    bgcolor: sabor.cantidad <= 0 ? "#FF3366" : "#fff",
-                                    color: sabor.cantidad <= 0 ? "#fff" : "#000"
+                                sx={{
+                                    fontWeight: "700", borderRadius: "2px",
+                                    bgcolor: v.cantidad <= 0 ? "#FFF0F0" : "#F4F6F8",
+                                    color: v.cantidad <= 0 ? "#D32F2F" : "#5A6B7C",
+                                    border: `1px solid ${v.cantidad <= 0 ? "#D32F2F" : "#E0E4E8"}`
                                 }}
                             />
                         ))}
                     </Stack>
                 </CardContent>
 
-                <Stack direction="row" sx={{ borderTop: "3px solid #000" }}>
-                    <Button 
+                <Stack direction="row" sx={{ borderTop: "1px solid #E0E4E8" }}>
+                    <Button
                         fullWidth onClick={() => setOpenEdit(true)}
-                        startIcon={<EditIcon />} 
-                        sx={{ color: "#000", fontWeight: "900", borderRight: "3px solid #000", borderRadius: 0, "&:hover": { bgcolor: "#D6FF00" } }}
+                        startIcon={<EditIcon />}
+                        sx={{ color: "#1A1D20", fontWeight: "700", borderRight: "1px solid #E0E4E8", borderRadius: 0, "&:hover": { bgcolor: "#F4F6F8" } }}
                     >
                         EDITAR
                     </Button>
-                    <Button 
+                    <Button
                         fullWidth onClick={handleDeleteProduct}
-                        startIcon={<DeleteIcon />} 
-                        sx={{ color: "#fff", bgcolor: "#FF3366", fontWeight: "900", borderRadius: 0, "&:hover": { bgcolor: "#e60039" } }}
+                        startIcon={<DeleteIcon />}
+                        sx={{ color: "#D32F2F", fontWeight: "700", borderRadius: 0, "&:hover": { bgcolor: "#FFF0F0" } }}
                     >
-                        BORRAR
+                        ELIMINAR
                     </Button>
                 </Stack>
             </Card>
 
-            <Dialog open={openEdit} onClose={() => setOpenEdit(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { border: "4px solid #000", borderRadius: "16px", boxShadow: "10px 10px 0px #000" } }}>
-                <DialogTitle sx={{ fontWeight: "900", fontFamily: "Caprasimo", bgcolor: "#D6FF00", borderBottom: "3px solid #000" }}>
-                    EDITAR PRODUCTO
+            <Dialog open={openEdit} onClose={() => setOpenEdit(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { border: "1px solid #E0E4E8", borderRadius: "2px", borderTop: "4px solid #FF5E00" } }}>
+                <DialogTitle sx={{ fontWeight: "900", textTransform: "uppercase", bgcolor: "#fff", color: "#1A1D20" }}>
+                    Modificar Herramienta
                 </DialogTitle>
-                <DialogContent sx={{ mt: 2 }}>
+                <DialogContent sx={{ mt: 1 }}>
                     <Stack spacing={3} mt={1}>
-                        
+
                         <FormControlLabel
-                            control={<Switch checked={editData.star} onChange={(e) => setEditData({ ...editData, star: e.target.checked })} color="secondary" />}
-                            label={<Typography fontWeight="900">¿Es un producto Estrella? ⭐</Typography>}
+                            control={<Switch checked={editData.star} onChange={(e) => setEditData({ ...editData, star: e.target.checked })} color="primary" />}
+                            label={<Typography fontWeight="700">Destacar en Inicio</Typography>}
                         />
 
-                        <TextField label="Nombre" name="nombre" value={editData.nombre} onChange={handleChange} fullWidth />
-                        <TextField label="Precio" name="precio" type="number" value={editData.precio} onChange={handleChange} fullWidth />
-                        <TextField label="Descripción" name="descripcion" value={editData.descripcion} onChange={handleChange} multiline rows={3} fullWidth />
-                        <TextField label="Marca" name="marca" value={editData.marca} onChange={handleChange} fullWidth />
+                        <TextField label="Nombre del Producto" name="nombre" value={editData.nombre} onChange={handleChange} fullWidth />
 
-                        <Typography fontWeight="900" borderBottom="2px solid #000" pb={1}>SABORES Y STOCK</Typography>
-                        {editData.sabores.map((s, idx) => (
-                            <Stack direction="row" spacing={2} key={idx}>
-                                <TextField label="Sabor" value={s.nombre} onChange={(e) => handleFlavorChange(idx, "nombre", e.target.value)} sx={{ width: "70%" }} />
-                                <TextField label="Stock" type="number" value={s.cantidad} onChange={(e) => handleFlavorChange(idx, "cantidad", e.target.value)} sx={{ width: "30%" }} />
+                        <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+                            <TextField label="Precio Base" name="precioBase" type="number" value={editData.precioBase} onChange={handleChange} fullWidth />
+
+                            <FormControl fullWidth>
+                                <InputLabel>Marca</InputLabel>
+                                <Select name="marca" value={editData.marca._id || editData.marca} onChange={handleChange}>
+                                    {storedBrands.map((m) => <MenuItem key={m._id} value={m._id}>{m.marca}</MenuItem>)}
+                                </Select>
+                            </FormControl>
+
+                            <FormControl fullWidth>
+                                <InputLabel>Categoría</InputLabel>
+                                <Select name="categoria" value={editData.categoria._id || editData.categoria} onChange={handleChange}>
+                                    {storedCategories.map((c) => <MenuItem key={c._id} value={c._id}>{c.nombre}</MenuItem>)}
+                                </Select>
+                            </FormControl>
+                        </Stack>
+
+                        <TextField label="Descripción Técnica" name="descripcion" value={editData.descripcion} onChange={handleChange} multiline rows={3} fullWidth />
+
+                        <Divider />
+                        <Typography fontWeight="800" color="#1A1D20">VARIANTES Y STOCK (SKU)</Typography>
+
+                        {editData.variantes.map((v, idx) => (
+                            <Stack direction={{ xs: "column", sm: "row" }} spacing={2} key={idx} alignItems="center">
+                                <TextField label="SKU" value={v.sku} onChange={(e) => handleVarianteChange(idx, "sku", e.target.value)} fullWidth />
+                                <TextField label="Atributo" value={v.atributo} onChange={(e) => handleVarianteChange(idx, "atributo", e.target.value)} fullWidth />
+                                <TextField label="Stock" type="number" value={v.cantidad} onChange={(e) => handleVarianteChange(idx, "cantidad", e.target.value)} sx={{ width: "120px" }} />
                             </Stack>
                         ))}
-                        <Button variant="outlined" startIcon={<AddCircleIcon />} onClick={() => setEditData({ ...editData, sabores: [...editData.sabores, { nombre: "", cantidad: 0 }] })} sx={{ border: "2px solid #000", color: "#000", fontWeight: "bold" }}>
-                            Añadir Sabor
+                        <Button variant="outlined" startIcon={<AddCircleIcon />} onClick={() => setEditData({ ...editData, variantes: [...editData.variantes, { sku: "", atributo: "", cantidad: 0 }] })} sx={{ alignSelf: "flex-start" }}>
+                            Añadir Variante
                         </Button>
 
-                        <Typography fontWeight="900" borderBottom="2px solid #000" pb={1}>IMÁGENES ACTUALES</Typography>
+                        <Divider />
+                        <Typography fontWeight="800" color="#1A1D20">IMÁGENES DEL SERVIDOR</Typography>
                         <Stack direction="row" spacing={2} overflow="auto" pb={1}>
                             {existingImages.map((img, idx) => (
-                                <Box key={idx} position="relative" border="2px solid #000" borderRadius="8px" p={0.5}>
-                                    <img src={img} alt="preview" width={80} height={80} style={{ objectFit: "contain" }} />
-                                    <IconButton size="small" sx={{ position: "absolute", top: -10, right: -10, bgcolor: "#FF3366", color: "#fff", "&:hover":{bgcolor: "#000"} }} onClick={() => handleRemoveExistingImage(idx)}>
+                                <Box key={idx} position="relative" border="1px solid #E0E4E8" borderRadius="2px" p={0.5}>
+                                    <img src={`${import.meta.env.VITE_API_URL}${img}`} alt="preview" width={80} height={80} style={{ objectFit: "contain" }} />
+                                    <IconButton size="small" sx={{ position: "absolute", top: -10, right: -10, bgcolor: "#fff", border: "1px solid #E0E4E8", color: "#D32F2F", "&:hover": { bgcolor: "#FFF0F0" } }} onClick={() => handleRemoveExistingImage(idx)}>
                                         <DeleteForeverIcon fontSize="small" />
                                     </IconButton>
                                 </Box>
@@ -198,14 +219,12 @@ const AdminProductCard = ({ producto, refreshProducts }) => {
 
                         {newImages.length > 0 && (
                             <>
-                                <Typography fontWeight="900" borderBottom="2px solid #00E5FF" pb={1} mt={2}>
-                                    NUEVAS IMÁGENES AÑADIDAS
-                                </Typography>
+                                <Typography fontWeight="800" color="#FF5E00" mt={2}>NUEVAS IMÁGENES</Typography>
                                 <Stack direction="row" spacing={2} overflow="auto" pb={1}>
                                     {newImages.map((file, idx) => (
-                                        <Box key={`new-${idx}`} position="relative" border="3px solid #00E5FF" borderRadius="8px" p={0.5} sx={{ flexShrink: 0, bgcolor: "#f0ffff" }}>
+                                        <Box key={`new-${idx}`} position="relative" border="2px solid #FF5E00" borderRadius="2px" p={0.5} sx={{ flexShrink: 0 }}>
                                             <img src={URL.createObjectURL(file)} alt="new preview" width={80} height={80} style={{ objectFit: "contain" }} />
-                                            <IconButton size="small" sx={{ position: "absolute", top: -10, right: -10, bgcolor: "#FF3366", color: "#fff", "&:hover":{bgcolor: "#000"} }} onClick={() => handleRemoveNewImage(idx)}>
+                                            <IconButton size="small" sx={{ position: "absolute", top: -10, right: -10, bgcolor: "#fff", border: "1px solid #FF5E00", color: "#D32F2F" }} onClick={() => handleRemoveNewImage(idx)}>
                                                 <DeleteForeverIcon fontSize="small" />
                                             </IconButton>
                                         </Box>
@@ -214,16 +233,16 @@ const AdminProductCard = ({ producto, refreshProducts }) => {
                             </>
                         )}
 
-                        <Button variant="contained" component="label" startIcon={<PhotoLibraryIcon />} sx={{ bgcolor: "#000", color: "#fff", fontWeight: "bold" }}>
-                            SUBIR NUEVAS IMÁGENES
+                        <Button variant="outlined" component="label" startIcon={<PhotoLibraryIcon />} sx={{ color: "#1A1D20", borderColor: "#E0E4E8" }}>
+                            AÑADIR FOTOGRAFÍAS
                             <input type="file" hidden multiple accept="image/*" onChange={handleAddNewImages} />
                         </Button>
 
                     </Stack>
                 </DialogContent>
-                <DialogActions sx={{ p: 3, borderTop: "3px solid #000" }}>
-                    <Button onClick={() => setOpenEdit(false)} sx={{ color: "#000", fontWeight: "bold" }}>CANCELAR</Button>
-                    <Button onClick={handleSaveEdit} disabled={loading} variant="contained" sx={{ bgcolor: "#00E5FF", color: "#000", fontWeight: "900", border: "2px solid #000" }}>
+                <DialogActions sx={{ p: 3, borderTop: "1px solid #E0E4E8" }}>
+                    <Button onClick={() => setOpenEdit(false)} sx={{ color: "#5A6B7C", fontWeight: "700" }}>CANCELAR</Button>
+                    <Button onClick={handleSaveEdit} disabled={loading} variant="contained" sx={{ bgcolor: "#FF5E00", color: "#fff", fontWeight: "800", borderRadius: "2px", "&:hover": { bgcolor: "#E65500" } }}>
                         {loading ? "GUARDANDO..." : "GUARDAR CAMBIOS"}
                     </Button>
                 </DialogActions>

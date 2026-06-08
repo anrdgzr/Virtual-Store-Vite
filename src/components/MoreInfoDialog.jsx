@@ -1,242 +1,238 @@
-import { useState } from "react";
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, Stack, TextField, Typography } from "@mui/material";
+import { useState, useEffect } from "react";
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, Stack, TextField, Typography, Divider, Chip } from "@mui/material";
 import { useCartStoreAddToCart, useCartStoreData } from "../stores/useCartStore";
 import ProductCarousel from "./ProductCarousel";
 import CustomSelect from "./CustomSelect";
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { notify } from "../utils/notify";
 
 const MoreInfoDialog = ({
     productoSeleccionado,
-    onClose = () => {},
+    onClose = () => { },
     open
 }) => {
-    const initialStateSabores = [{
-            nombre: "",
-            cantidad: "",
-        }];
+    const initialStateVariantes = [{
+        sku: "",
+        atributo: "",
+        cantidad: "",
+    }];
+
     const addToCart = useCartStoreAddToCart();
     const cart = useCartStoreData();
 
-    const [saboresSeleccionados, setSaboresSeleccionados] = useState(initialStateSabores);
+    const [variantesSeleccionadas, setVariantesSeleccionadas] = useState(initialStateVariantes);
+
+    useEffect(() => {
+        if (open) {
+            setVariantesSeleccionadas([{ sku: "", atributo: "", cantidad: "" }]);
+        }
+    }, [open]);
 
     const handleAddToCart = () => {
-        const saboresIncorrectos = saboresSeleccionados.filter(c => c.cantidad <= 0 || !c.nombre)
-        if (saboresIncorrectos.length > 0) {
-            notify.warning("Selecciona al menos un sabor con cantidad")
+        const variantesIncorrectas = variantesSeleccionadas.filter(v => v.cantidad <= 0 || !v.sku);
+        if (variantesIncorrectas.length > 0) {
+            notify.warning("Por favor, selecciona una variante y una cantidad válida.");
             return;
         }
 
-        for (let saborDeseado of saboresSeleccionados) {
-            const saborDB = productoSeleccionado.sabores.find(s => s.nombre === saborDeseado.nombre);
-            const stockDisponible = saborDB ? Number(saborDB.cantidad) : 0;
+        for (let varianteDeseada of variantesSeleccionadas) {
+            const varianteDB = productoSeleccionado.variantes.find(v => v.sku === varianteDeseada.sku);
+            const stockDisponible = varianteDB ? Number(varianteDB.cantidad) : 0;
 
             const itemEnCarrito = cart.find(item => item.id === (productoSeleccionado._id || productoSeleccionado.id));
-            const saborEnCarrito = itemEnCarrito?.sabores.find(s => s.nombre === saborDeseado.nombre);
-            const cantidadYaEnCarrito = saborEnCarrito ? Number(saborEnCarrito.cantidad) : 0;
+            const varianteEnCarrito = itemEnCarrito?.variantes?.find(v => v.sku === varianteDeseada.sku);
+            const cantidadYaEnCarrito = varianteEnCarrito ? Number(varianteEnCarrito.cantidad) : 0;
 
-            const totalIntentado = Number(saborDeseado.cantidad) + cantidadYaEnCarrito;
+            const totalIntentado = Number(varianteDeseada.cantidad) + cantidadYaEnCarrito;
 
             if (totalIntentado > stockDisponible) {
-                notify.error(`Solo quedan ${stockDisponible} unidades de ${saborDeseado.nombre}. (Ya tienes ${cantidadYaEnCarrito} en tu carrito).`);
+                notify.error(`Solo quedan ${stockDisponible} unidades de "${varianteDeseada.atributo}". (Ya tienes ${cantidadYaEnCarrito} en tu carrito).`);
                 return;
             }
         }
 
         const itemCarrito = {
             ...productoSeleccionado,
-            sabores: saboresSeleccionados.map((s) => ({
-                nombre: s.nombre,
-                cantidad: s.cantidad
+            variantes: variantesSeleccionadas.map((v) => ({
+                sku: v.sku,
+                atributo: v.atributo,
+                cantidad: Number(v.cantidad)
             }))
         };
 
-        addToCart(itemCarrito, saboresSeleccionados);
-        notify.success("¡Producto agregado al carrito");
+        addToCart(itemCarrito, variantesSeleccionadas);
+        notify.success("¡Herramienta agregada al carrito!");
 
         handleClose();
     };
 
-    const handleChangeSabor = (idx, value, section) => {
-        setSaboresSeleccionados((prev) =>
-            prev.map((s, i) =>
-            section === "s" 
-                ? i === idx
-                    ? { ...s, nombre: value }
-                    : s
-                : i === idx
-                    ? { ...s, cantidad: parseInt(value) }
-                    : s
-            )
+    const handleChangeVariante = (idx, valueObj, field) => {
+        setVariantesSeleccionadas((prev) =>
+            prev.map((v, i) => {
+                if (i !== idx) return v;
+
+                if (field === "dropdown") {
+                    return { ...v, sku: valueObj.sku, atributo: valueObj.atributo };
+                }
+
+                if (field === "q") {
+                    return { ...v, cantidad: valueObj };
+                }
+
+                return v;
+            })
         );
     };
 
-    const handleAddSabor = () => {
-        setSaboresSeleccionados((prev) => [
+    const handleAddVarianteRow = () => {
+        setVariantesSeleccionadas((prev) => [
             ...prev,
-            { nombre: "", cantidad: 0 }
+            { sku: "", atributo: "", cantidad: "" }
         ]);
     };
 
-    const handleDeleteSabor = (idx) => {
-        setSaboresSeleccionados((prev) => {
-            if (prev.length === 1) {
-                return initialStateSabores;
-            }
-
+    const handleDeleteVarianteRow = (idx) => {
+        setVariantesSeleccionadas((prev) => {
+            if (prev.length === 1) return initialStateVariantes;
             return prev.filter((_, i) => i !== idx);
         });
     };
 
     const handleClose = () => {
         onClose();
-        setSaboresSeleccionados(initialStateSabores);
+        setVariantesSeleccionadas(initialStateVariantes);
     }
-    
-    return(
+
+    return (
         <>
             {productoSeleccionado && (
-                <>
-                    <Dialog 
-                        open={open} 
-                        onClose={handleClose} 
-                        maxWidth="sm" 
-                        fullWidth
-                        PaperProps={{
-                            sx: {
-                                border: "3px solid #000",
-                                boxShadow: "10px 10px 0px #000",
-                                borderRadius: "16px",
-                                backgroundColor: "#fff",
-                            }
-                        }}
-                    >
-                        <DialogTitle>{productoSeleccionado.nombre}</DialogTitle>
-                        <DialogContent>
-                            <Stack
-                                direction={"column"}
-                                spacing={2}
-                            >
-                                <ProductCarousel producto={productoSeleccionado} />
-                                <Stack 
-                                    direction="row" 
-                                    alignItems="center" 
-                                    justifyContent="space-between" 
-                                    spacing={2} 
-                                    sx={{ mt: 1, mb: 2 }}
-                                >
-                                    <DialogContentText sx={{ fontSize: "1rem", color: "#333", fontWeight: "500", flex: 1 }}>
-                                        {productoSeleccionado.descripcion}
-                                    </DialogContentText>
+                <Dialog
+                    open={open}
+                    onClose={handleClose}
+                    maxWidth="sm"
+                    fullWidth
+                    PaperProps={{
+                        sx: {
+                            border: "1px solid #E0E4E8",
+                            borderRadius: "2px",
+                            boxShadow: "0px 8px 24px rgba(0,0,0,0.1)",
+                            bgcolor: "#FFFFFF",
+                        }
+                    }}
+                >
+                    <DialogTitle sx={{
+                        fontWeight: "900",
+                        textTransform: "uppercase",
+                        color: "#1A1D20",
+                        borderBottom: "1px solid #E0E4E8",
+                        bgcolor: "#F4F6F8",
+                        pb: 2
+                    }}>
+                        {productoSeleccionado.nombre}
+                    </DialogTitle>
 
-                                    <Typography 
-                                        variant="h6"
-                                        fontWeight="900" 
-                                        sx={{ 
-                                            fontFamily: "Caprasimo", 
-                                            bgcolor: "#FF3366", 
-                                            color: "#fff",
-                                            px: 1.5,
-                                            py: 0.5,
-                                            borderRadius: "8px",
-                                            border: "2px solid #000",
-                                            boxShadow: "3px 3px 0px #000",
-                                            transform: "rotate(-3deg)", 
-                                            whiteSpace: "nowrap", 
-                                            mt: 0.5 
-                                        }}
-                                    >
-                                        ${productoSeleccionado.precio} MXN
-                                    </Typography>
-                                </Stack>
-                                <Stack
-                                    spacing={2}
-                                    justifyContent="center"
-                                >
-                                    {saboresSeleccionados.map((s, idx) => (
-                                        <Box sx={{ mt: 2, display: "flex", alignItems: "center", gap: 1 }}>
-                                            <CustomSelect
-                                                label="Sabor"
-                                                value={s.nombre}
-                                                onChange={(e) => handleChangeSabor(idx, e.target.value, "s")}
-                                                options={productoSeleccionado.sabores}
-                                                getOptionLabel={(o) => o.nombre}
-                                                getOptionValue={(o) => o.nombre}
-                                                emptyOptionLabel="Selecciona un sabor"
-                                                sx={{ flex: 2}}
-                                                required
-                                            />
-                                            <TextField
-                                                label="Cantidad"
-                                                type="number"
-                                                size="small"
-                                                value={s.cantidad}
-                                                onChange={(e) => handleChangeSabor(idx, e.target.value, "q")}
-                                                sx={{ flex: 1 }}
-                                                InputProps={{
-                                                    sx: { fontSize: "0.9rem" }
-                                                }}
-                                                InputLabelProps={{
-                                                    sx: { fontSize: "0.9rem" }
-                                                }}
-                                            />
-                                            {saboresSeleccionados.length > 1 && (
-                                                <IconButton
-                                                    color="error"
-                                                    onClick={() => handleDeleteSabor(idx)}
-                                                    sx={{ alignSelf: "center", m: 0, p: 0, flex: "0 0 auto" }}
-                                                >
-                                                    <DeleteForeverIcon />
-                                                </IconButton>
-                                            )}
-                                        </Box>
-                                    ))}
-                                    <Box
-                                        sx={{
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                            width: "65%"
-                                        }}
-                                    >
-                                        <IconButton
-                                            color="success"
-                                            onClick={() => handleAddSabor()}
-                                        >
-                                            <AddCircleIcon fontSize="medium" />
-                                        </IconButton>
-                                    </Box>
-                                </Stack>
+                    <DialogContent sx={{ p: 0 }}>
+                        <Box sx={{ p: 2, bgcolor: "#F4F6F8" }}>
+                            <ProductCarousel producto={productoSeleccionado} />
+                        </Box>
+
+                        <Box sx={{ p: 3 }}>
+                            <Stack direction="row" alignItems="center" justifyContent="space-between" mb={2}>
+                                {productoSeleccionado.marca?.marca && (
+                                    <Chip
+                                        label={productoSeleccionado.marca.marca}
+                                        size="small"
+                                        sx={{ bgcolor: "#E0E4E8", color: "#1A1D20", fontWeight: "700", borderRadius: "2px" }}
+                                    />
+                                )}
+                                <Typography variant="h5" fontWeight="900" color="#FF5E00">
+                                    ${productoSeleccionado.precioBase}
+                                </Typography>
                             </Stack>
-                        </DialogContent>
-                        <DialogActions sx={{ justifyContent: "center", mb: 1 }}>
-                            <Button
-                                variant="contained"
-                                sx={{ 
-                                    bgcolor: "#D6FF00",
-                                    color: "#000",
-                                    fontWeight: "900",
-                                    letterSpacing: "1px",
-                                    border: "2px solid #000",
-                                    boxShadow: "4px 4px 0px #000",
-                                    borderRadius: "8px", 
-                                    minWidth: 200,
-                                    py: 1.5,
-                                    transition: "all 0.2s ease",
-                                    "&:hover": {
-                                        bgcolor: "#c2e600",
-                                        transform: "translate(-2px, -2px)",
-                                        boxShadow: "6px 6px 0px #000",
-                                    }
-                                }}
-                                onClick={handleAddToCart}
-                            >
-                                AGREGAR AL CARRITO
-                            </Button>
-                        </DialogActions>
-                    </Dialog>
-                </>
+
+                            <DialogContentText sx={{ fontSize: "0.95rem", color: "#5A6B7C", mb: 3 }}>
+                                {productoSeleccionado.descripcion}
+                            </DialogContentText>
+
+                            <Divider sx={{ mb: 3 }} />
+
+                            <Typography variant="subtitle2" fontWeight="800" color="#1A1D20" textTransform="uppercase" mb={2}>
+                                SELECCIONAR ESPECIFICACIONES
+                            </Typography>
+
+                            <Stack spacing={2}>
+                                {variantesSeleccionadas.map((v, idx) => (
+                                    <Box key={idx} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                        <CustomSelect
+                                            label="Variante (Atributo)"
+                                            value={v.atributo}
+                                            onChange={(e) => {
+                                                const selectedOption = productoSeleccionado.variantes.find(dbVar => dbVar.atributo === e.target.value);
+                                                handleChangeVariante(idx, selectedOption, "dropdown");
+                                            }}
+                                            options={productoSeleccionado.variantes}
+                                            getOptionLabel={(o) => `${o.atributo} (Stock: ${o.cantidad})`}
+                                            getOptionValue={(o) => o.atributo}
+                                            emptyOptionLabel="Seleccionar variante"
+                                            sx={{ flex: 2 }}
+                                            required
+                                        />
+                                        <TextField
+                                            label="Cantidad"
+                                            type="number"
+                                            size="small"
+                                            value={v.cantidad}
+                                            onChange={(e) => handleChangeVariante(idx, e.target.value, "q")}
+                                            sx={{ flex: 1 }}
+                                        />
+                                        {variantesSeleccionadas.length > 1 && (
+                                            <IconButton
+                                                color="error"
+                                                onClick={() => handleDeleteVarianteRow(idx)}
+                                                sx={{ border: "1px solid #f8d7da", borderRadius: "2px" }}
+                                            >
+                                                <DeleteForeverIcon />
+                                            </IconButton>
+                                        )}
+                                    </Box>
+                                ))}
+
+                                <Button
+                                    variant="outlined"
+                                    startIcon={<AddCircleIcon />}
+                                    onClick={handleAddVarianteRow}
+                                    sx={{ alignSelf: "flex-start", color: "#5A6B7C", borderColor: "#E0E4E8", borderRadius: "2px" }}
+                                >
+                                    Añadir otra variante
+                                </Button>
+                            </Stack>
+                        </Box>
+                    </DialogContent>
+
+                    <DialogActions sx={{ p: 3, bgcolor: "#F4F6F8", borderTop: "1px solid #E0E4E8", justifyContent: "space-between" }}>
+                        <Button onClick={handleClose} sx={{ color: "#5A6B7C", fontWeight: "700" }}>
+                            CANCELAR
+                        </Button>
+                        <Button
+                            variant="contained"
+                            startIcon={<ShoppingCartIcon />}
+                            onClick={handleAddToCart}
+                            sx={{
+                                bgcolor: "#FF5E00",
+                                color: "#FFFFFF",
+                                fontWeight: "800",
+                                borderRadius: "2px",
+                                px: 4,
+                                py: 1.5,
+                                "&:hover": { bgcolor: "#E65500" }
+                            }}
+                        >
+                            AGREGAR
+                        </Button>
+                    </DialogActions>
+                </Dialog>
             )}
         </>
     )
